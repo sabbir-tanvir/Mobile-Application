@@ -2,7 +2,6 @@
   "expo": {
     "name": "TurfSlot",
     "slug": "turfslot-mobile",
-    "owner": "sabbirtanvirs-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -49,8 +48,9 @@
         "origin": false
       },
       "eas": {
-        "projectId": "46ea213f-35d3-4d64-807f-0e8c2c9f2287"
+        "projec tId": "b3833261-0144-46ae-ab8c-a4b58caf47f4"
       }
-    }
+    },
+    "owner": "rumonkh"
   }
 }
