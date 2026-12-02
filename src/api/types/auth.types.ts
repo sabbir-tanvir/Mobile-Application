@@ -14,6 +14,8 @@ export interface User {
   phone?: string;
   role: UserRole;
   avatar?: string;
+  imageUrl?: string;
+  imagePublicId?: string;
   createdAt?: string;
 }
 

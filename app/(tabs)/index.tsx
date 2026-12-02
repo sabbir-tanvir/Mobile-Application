@@ -1,7 +1,7 @@
 import React from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
-import { ScreenWrapper, Badge } from "@/components/ui";
+import { ScreenWrapper, Badge, UserAvatar } from "@/components/ui";
 import {
   AdminDashboardView,
   PartnerDashboardView,
@@ -88,9 +88,11 @@ export default function HomeScreen() {
       <View className="flex-row items-center justify-between my-3">
         <View className="flex-1 mr-2">
           <View className="flex-row items-center gap-2 mb-1">
-            <Text className="text-slate-500 dark:text-zinc-400 text-xs font-semibold uppercase tracking-wider">
-              TurfSlot
-            </Text>
+            <Image
+              source={require("../../assets/logo.jpeg")}
+              style={{ width: 28, height: 28, borderRadius: 6 }}
+              resizeMode="cover"
+            />
             <Badge label={roleBadge.label} variant={roleBadge.variant} size="sm" />
           </View>
           <Text className="text-slate-900 dark:text-white text-2xl font-black" numberOfLines={1}>
@@ -100,17 +102,13 @@ export default function HomeScreen() {
 
         <Pressable
           onPress={() => router.push("/(tabs)/profile")}
-          className="w-11 h-11 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-emerald-500/40 shadow-sm items-center justify-center active:scale-95"
+          className="active:scale-95"
         >
-          <Text className="text-lg">
-            {role === "admin"
-              ? "👑"
-              : role === "partner"
-              ? "💼"
-              : role === "staff"
-              ? "🛠️"
-              : "⚽"}
-          </Text>
+          <UserAvatar
+            imageUrl={user?.imageUrl || user?.avatar}
+            size="md"
+            className="bg-white dark:bg-zinc-900 border-slate-200 dark:border-emerald-500/40 shadow-sm"
+          />
         </Pressable>
       </View>
 

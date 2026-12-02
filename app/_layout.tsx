@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/config/queryClient";
 import { useAuthStore, selectIsAuth, selectAuthLoading } from "@/stores/auth.store";
 import { useThemeStore } from "@/stores/theme.store";
+import { authApi } from "@/api/auth.api";
 import { View, ActivityIndicator } from "react-native";
 
 function RootNavigationLayout() {
@@ -13,12 +14,27 @@ function RootNavigationLayout() {
   const isAuthenticated = useAuthStore(selectIsAuth);
   const isLoading = useAuthStore(selectAuthLoading);
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
+  const updateUser = useAuthStore((state) => state.updateUser);
   const initializeTheme = useThemeStore((state) => state.initializeTheme);
 
   useEffect(() => {
     initializeAuth();
     initializeTheme();
   }, [initializeAuth, initializeTheme]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    authApi
+      .me()
+      .then((freshUser) => {
+        if (freshUser) {
+          updateUser(freshUser);
+        }
+      })
+      .catch(() => {
+        // Non-fatal: keep cached user if offline
+      });
+  }, [isAuthenticated, updateUser]);
 
   useEffect(() => {
     if (isLoading) return;

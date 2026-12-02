@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, Image } from "react-native";
 import { useRouter } from "expo-router";
+import { Eye, EyeOff } from "lucide-react-native";
 import { ScreenWrapper, Input, Button, Card } from "@/components/ui";
 import { authApi } from "@/api/auth.api";
 import { useAuthStore } from "@/stores/auth.store";
@@ -11,6 +12,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -50,12 +52,12 @@ export default function LoginScreen() {
       <View className="w-full max-w-md self-center">
         {/* Brand Header */}
         <View className="items-center my-6">
-          <View className="w-16 h-16 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/20 dark:border-emerald-500/40 items-center justify-center mb-3 shadow-md shadow-emerald-500/10 dark:shadow-emerald-950">
-            <Text className="text-3xl">⚽</Text>
-          </View>
-          <Text className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            Turf<Text className="text-emerald-500">Slot</Text>
-          </Text>
+          <Image
+            source={require("../../assets/logo.jpeg")}
+            style={{ width: 64, height: 64, borderRadius: 16 }}
+            className="mb-3"
+            resizeMode="cover"
+          />
           <Text className="text-slate-500 dark:text-zinc-400 text-xs mt-1 font-medium">
             Sports Venue Management & Slot Booking
           </Text>
@@ -93,8 +95,21 @@ export default function LoginScreen() {
             placeholder="••••••••"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            secureTextEntry={!showPassword}
             autoCapitalize="none"
+            iconRight={
+              <Pressable
+                onPress={() => setShowPassword((prev) => !prev)}
+                hitSlop={8}
+                accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? (
+                  <EyeOff size={18} color="#94a3b8" />
+                ) : (
+                  <Eye size={18} color="#94a3b8" />
+                )}
+              </Pressable>
+            }
           />
 
           <Button
@@ -107,7 +122,7 @@ export default function LoginScreen() {
           />
         </Card>
 
-        {/* Footer Register Link */}
+        {/* Footer Register Link (hidden for production)
         <View className="flex-row justify-center items-center mt-6">
           <Text className="text-slate-500 dark:text-zinc-400 text-sm">Don't have an account? </Text>
           <Pressable onPress={() => router.push("/(auth)/register")}>
@@ -116,6 +131,7 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
         </View>
+        */}
       </View>
     </ScreenWrapper>
   );

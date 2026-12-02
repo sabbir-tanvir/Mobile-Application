@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, Alert } from "react-native";
 import { useRouter } from "expo-router";
-import { ScreenWrapper, Card, Badge, Button } from "@/components/ui";
+import { ScreenWrapper, Card, Badge, Button, UserAvatar } from "@/components/ui";
 import { useAuthStore } from "@/stores/auth.store";
 import { useThemeStore } from "@/stores/theme.store";
-import { resolveApiBaseUrl } from "@/api/client";
-import { env } from "@/config/env";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -89,9 +87,11 @@ export default function ProfileScreen() {
     <ScreenWrapper scrollable className="pb-8">
       {/* User Header Profile Card */}
       <View className="items-center my-4">
-        <View className="w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500 items-center justify-center mb-2 shadow-md shadow-emerald-500/20">
-          <Text className="text-4xl">{badgeInfo.icon}</Text>
-        </View>
+        <UserAvatar
+          imageUrl={user?.imageUrl || user?.avatar}
+          size="lg"
+          className="border-2 border-emerald-500 mb-2 shadow-md shadow-emerald-500/20"
+        />
         <Text className="text-slate-900 dark:text-white text-xl font-extrabold">
           {user?.fullName || user?.name || "TurfSlot User"}
         </Text>
@@ -347,27 +347,6 @@ export default function ProfileScreen() {
           </View>
         </Card>
       )}
-
-      {/* Server Info */}
-      <Card className="mb-6">
-        <Text className="text-slate-500 dark:text-zinc-400 text-xs uppercase font-bold tracking-wider mb-2.5">
-          Server Connection
-        </Text>
-
-        <View className="py-1.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row justify-between items-center">
-          <Text className="text-slate-500 dark:text-zinc-400 text-xs">Active Endpoint</Text>
-          <Text className="text-slate-800 dark:text-zinc-300 text-xs font-mono" numberOfLines={1}>
-            {resolveApiBaseUrl()}
-          </Text>
-        </View>
-
-        <View className="py-1.5 flex-row justify-between items-center">
-          <Text className="text-slate-500 dark:text-zinc-400 text-xs">Environment</Text>
-          <Text className="text-emerald-600 dark:text-emerald-400 text-xs font-mono uppercase font-bold">
-            {env.APP_ENV}
-          </Text>
-        </View>
-      </Card>
 
       {/* Logout Button */}
       <Button
