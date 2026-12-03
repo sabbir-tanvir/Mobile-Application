@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { bookingsApi } from "@/api/bookings.api";
+import { useAuthStore, selectIsAuth } from "@/stores/auth.store";
 import type {
   Booking,
   CreateBookingPayload,
@@ -16,18 +17,21 @@ export const bookingKeys = {
     [...bookingKeys.details(), String(id)] as const,
 };
 
-export function useBookings(params?: Record<string, any>) {
+export function useBookings(params?: Record<string, any>, enabled: boolean = true) {
+  const isAuthenticated = useAuthStore(selectIsAuth);
   return useQuery({
     queryKey: bookingKeys.list(params),
     queryFn: () => bookingsApi.list(params),
+    enabled: enabled && isAuthenticated,
   });
 }
 
 export function useBooking(id: string | number) {
+  const isAuthenticated = useAuthStore(selectIsAuth);
   return useQuery({
     queryKey: bookingKeys.detail(id),
     queryFn: () => bookingsApi.getById(id),
-    enabled: !!id,
+    enabled: !!id && isAuthenticated,
   });
 }
 

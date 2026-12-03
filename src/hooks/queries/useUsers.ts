@@ -15,10 +15,11 @@ export const userKeys = {
   detail: (id: string) => [...userKeys.details(), id] as const,
 };
 
-export function useUsers(params?: Record<string, any>) {
+export function useUsers(params?: Record<string, any>, enabled: boolean = true) {
   return useQuery({
     queryKey: userKeys.list(params),
     queryFn: () => usersApi.list(params),
+    enabled,
   });
 }
 

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, Pressable, FlatList, TextInput, Modal, Alert, Platform, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
-import { ScreenWrapper, Card, Badge, Button, Input, Skeleton } from "@/components/ui";
+import { ScreenWrapper, Card, Badge, Button, Input, Skeleton, AdminAccessGuard } from "@/components/ui";
 import {
   useExpenses,
   useCreateExpense,
@@ -54,27 +54,7 @@ export default function ExpensesScreen() {
 
   if (!isAdmin) {
     return (
-      <ScreenWrapper className="p-4 items-center justify-center">
-        <Card className="p-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 items-center max-w-sm rounded-3xl shadow-sm">
-          <Text className="text-4xl mb-3">🔒</Text>
-          <Text className="text-slate-900 dark:text-white text-lg font-bold mb-1">Admin Access Required</Text>
-          <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-5 leading-relaxed">
-            Logging and reviewing business expenses are restricted to Administrators.
-          </Text>
-          <View className="w-full gap-2.5">
-            <Button
-              title="View Financial Reports"
-              variant="primary"
-              onPress={() => router.replace("/reports" as any)}
-            />
-            <Button
-              title="Back"
-              variant="secondary"
-              onPress={() => router.back()}
-            />
-          </View>
-        </Card>
-      </ScreenWrapper>
+      <AdminAccessGuard description="Logging and reviewing business expenses are restricted to Administrators." />
     );
   }
 

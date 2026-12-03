@@ -6,8 +6,8 @@ import type { Booking } from '@/api/types/booking.types';
 const hours = Array.from({ length: 12 }, (_, i) => 6 + (i * 1.5));
 
 const formatTime = (timeNum: number) => {
-  const h = Math.floor(timeNum);
-  const m = Math.round((timeNum - h) * 60);
+  const h = Math.floor(timeNum) % 24;
+  const m = Math.round((timeNum - Math.floor(timeNum)) * 60);
   const ampm = h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 || 12;
   return `${h12}:${m === 0 ? '00' : m} ${ampm}`;

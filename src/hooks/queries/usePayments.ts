@@ -9,10 +9,11 @@ export const paymentKeys = {
   list: (filters?: PaymentFilters) => [...paymentKeys.lists(), filters ?? {}] as const,
 };
 
-export function usePayments(filters?: PaymentFilters) {
+export function usePayments(filters?: PaymentFilters, enabled: boolean = true) {
   return useQuery({
     queryKey: paymentKeys.list(filters),
     queryFn: () => paymentsApi.list(filters),
+    enabled,
   });
 }
 

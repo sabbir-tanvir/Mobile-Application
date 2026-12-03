@@ -39,9 +39,9 @@ const STATUS_OPTIONS: { label: string; value: UserStatus; variant: "success" | "
 export default function UsersManagementScreen() {
   const router = useRouter();
   const currentUser = useAuthStore((s) => s.user);
-  const isAdmin = currentUser?.role === "admin";
+  const isAdmin = currentUser?.role === "admin" || currentUser?.role === "owner";
 
-  const { data: users = [], isLoading, refetch, isRefetching } = useUsers();
+  const { data: users = [], isLoading, refetch, isRefetching } = useUsers(undefined, isAdmin);
   const createMutation = useCreateUser();
   const updateMutation = useUpdateUser();
   const deleteMutation = useDeleteUser();

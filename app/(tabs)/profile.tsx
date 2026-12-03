@@ -26,6 +26,10 @@ export default function ProfileScreen() {
   };
 
   const role = user?.role || "customer";
+  const isAdmin = role === "admin" || role === "owner";
+  const isPartner = role === "partner";
+  const isStaff = role === "staff";
+  const isErpRole = isAdmin || isPartner || isStaff;
 
   const getRolePermissions = () => {
     switch (role) {
@@ -189,27 +193,29 @@ export default function ProfileScreen() {
       </Card>
 
       {/* Management Hubs (Admin / Staff / Partner) */}
-      {role !== "customer" && (
+      {isErpRole && (
         <Card className="mb-4">
           <Text className="text-slate-500 dark:text-zinc-400 text-xs uppercase font-bold tracking-wider mb-2.5">
             Management Hubs
           </Text>
           <View className="gap-1">
-            <Pressable
-              onPress={() => router.push("/payments" as any)}
-              className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
-            >
-              <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-                <Text className="text-base">💳</Text>
-                <View className="flex-1">
-                  <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Payments Hub</Text>
-                  <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Collections, dues & digital receipts</Text>
+            {(isAdmin || isStaff) && (
+              <Pressable
+                onPress={() => router.push("/payments" as any)}
+                className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
+              >
+                <View className="flex-row items-center gap-2.5 flex-1 pr-2">
+                  <Text className="text-base">💳</Text>
+                  <View className="flex-1">
+                    <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Payments Hub</Text>
+                    <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Collections, dues & digital receipts</Text>
+                  </View>
                 </View>
-              </View>
-              <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
-            </Pressable>
+                <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
+              </Pressable>
+            )}
 
-            {role === "admin" && (
+            {isAdmin && (
               <Pressable
                 onPress={() => router.push("/turf/manage" as any)}
                 className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
@@ -225,21 +231,23 @@ export default function ProfileScreen() {
               </Pressable>
             )}
 
-            <Pressable
-              onPress={() => router.push("/customers" as any)}
-              className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
-            >
-              <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-                <Text className="text-base">👥</Text>
-                <View className="flex-1">
-                  <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Customer CRM</Text>
-                  <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Player directory, lifetime spend & call</Text>
+            {(isAdmin || isStaff) && (
+              <Pressable
+                onPress={() => router.push("/customers" as any)}
+                className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
+              >
+                <View className="flex-row items-center gap-2.5 flex-1 pr-2">
+                  <Text className="text-base">👥</Text>
+                  <View className="flex-1">
+                    <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Customer CRM</Text>
+                    <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Player directory, lifetime spend & call</Text>
+                  </View>
                 </View>
-              </View>
-              <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
-            </Pressable>
+                <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
+              </Pressable>
+            )}
 
-            {role === "admin" && (
+            {isAdmin && (
               <Pressable
                 onPress={() => router.push("/accounting" as any)}
                 className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
@@ -255,7 +263,7 @@ export default function ProfileScreen() {
               </Pressable>
             )}
 
-            {role === "admin" && (
+            {isAdmin && (
               <Pressable
                 onPress={() => router.push("/partners" as any)}
                 className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
@@ -271,7 +279,7 @@ export default function ProfileScreen() {
               </Pressable>
             )}
 
-            {role === "admin" && (
+            {isAdmin && (
               <Pressable
                 onPress={() => router.push("/users" as any)}
                 className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
@@ -287,19 +295,21 @@ export default function ProfileScreen() {
               </Pressable>
             )}
 
-            <Pressable
-              onPress={() => router.push("/pos" as any)}
-              className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
-            >
-              <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-                <Text className="text-base">🛍️</Text>
-                <View className="flex-1">
-                  <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Retail POS & Inventory</Text>
-                  <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Fast-checkout counter, drinks & gear stock</Text>
+            {(isAdmin || isStaff) && (
+              <Pressable
+                onPress={() => router.push("/pos" as any)}
+                className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"
+              >
+                <View className="flex-row items-center gap-2.5 flex-1 pr-2">
+                  <Text className="text-base">🛍️</Text>
+                  <View className="flex-1">
+                    <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>Retail POS & Inventory</Text>
+                    <Text className="text-slate-500 dark:text-zinc-400 text-xs" numberOfLines={1}>Fast-checkout counter, drinks & gear stock</Text>
+                  </View>
                 </View>
-              </View>
-              <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
-            </Pressable>
+                <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
+              </Pressable>
+            )}
 
             <Pressable
               onPress={() => router.push("/(tabs)/tournaments" as any)}
@@ -315,7 +325,7 @@ export default function ProfileScreen() {
               <Text className="text-slate-400 dark:text-zinc-500 text-sm font-bold">›</Text>
             </Pressable>
 
-            {(role === "admin" || role === "partner") && (
+            {(isAdmin || isPartner) && (
               <Pressable
                 onPress={() => router.push("/reports" as any)}
                 className="py-2.5 border-b border-slate-100 dark:border-zinc-800/80 flex-row items-center justify-between active:opacity-75"

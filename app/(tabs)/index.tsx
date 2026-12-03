@@ -17,7 +17,8 @@ import { useAuthStore, selectUser } from "@/stores/auth.store";
 export default function HomeScreen() {
   const router = useRouter();
   const user = useAuthStore(selectUser);
-  const role = user?.role || "customer";
+  const rawRole = user?.role || "customer";
+  const role = rawRole === "owner" ? "admin" : rawRole;
 
   const isFinancialRole = role === "admin" || role === "partner";
 

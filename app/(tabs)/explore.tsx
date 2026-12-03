@@ -11,7 +11,7 @@ const CATEGORIES = ["All", "Football", "Cricket", "Badminton", "Futsal"];
 export default function ExploreScreen() {
   const router = useRouter();
   const user = useAuthStore(selectUser);
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 

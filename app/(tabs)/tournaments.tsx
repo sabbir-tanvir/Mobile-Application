@@ -22,7 +22,7 @@ const STATUS_BADGE_MAP: Record<
 export default function TournamentsScreen() {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const isAdminOrStaff = user?.role === "admin" || user?.role === "staff";
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
@@ -160,7 +160,7 @@ export default function TournamentsScreen() {
           </Text>
         </View>
 
-        {isAdminOrStaff ? (
+        {isAdmin ? (
           <Button
             title="+ Create"
             variant="primary"
@@ -237,7 +237,7 @@ export default function TournamentsScreen() {
               ? "No tournaments match your search criteria."
               : "No tournaments are currently organized."}
           </Text>
-          {isAdminOrStaff ? (
+          {isAdmin ? (
             <Button
               title="Host a Tournament"
               variant="primary"

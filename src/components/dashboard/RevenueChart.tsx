@@ -42,8 +42,9 @@ export const RevenueChart = ({ bookings = [] }: { bookings?: Booking[] }) => {
         <LineChart
           data={last7Days}
           height={180}
-          initialSpacing={10}
-          spacing={(screenWidth - 100) / 6}
+          initialSpacing={14}
+          endSpacing={14}
+          spacing={Math.max(32, Math.floor((screenWidth - 135) / 6))}
           hideDataPoints={false}
           thickness={3}
           color="#10b981"

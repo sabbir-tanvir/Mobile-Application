@@ -18,7 +18,7 @@ export default function OrdersScreen() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
 
-  const { data: orders = [], isLoading, isRefetching, refetch } = useOrders();
+  const { data: orders = [], isLoading, isRefetching, refetch } = useOrders(isAdmin);
   const updateStatusMutation = useUpdateOrderStatus();
 
   // Metrics

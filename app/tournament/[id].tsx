@@ -46,7 +46,7 @@ export default function TournamentDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
 
   const [activeTab, setActiveTab] = useState<"teams" | "brackets" | "info">("teams");
   const [showStatusMenu, setShowStatusMenu] = useState(false);

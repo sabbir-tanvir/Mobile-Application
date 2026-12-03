@@ -9,10 +9,11 @@ export const orderKeys = {
   lists: () => [...orderKeys.all, "list"] as const,
 };
 
-export function useOrders() {
+export function useOrders(enabled: boolean = true) {
   return useQuery({
     queryKey: orderKeys.lists(),
     queryFn: () => ordersApi.list(),
+    enabled,
   });
 }
 

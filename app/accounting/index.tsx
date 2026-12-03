@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable, ScrollView, RefreshControl } from "react-native";
 import { useRouter } from "expo-router";
-import { ScreenWrapper, Card, Badge, Skeleton } from "@/components/ui";
+import { ScreenWrapper, Card, Badge, Skeleton, AdminAccessGuard } from "@/components/ui";
 import {
   useAccounts,
   useExpenses,
@@ -40,27 +40,7 @@ export default function AccountingHubScreen() {
 
   if (!isAdmin) {
     return (
-      <ScreenWrapper className="p-4 items-center justify-center">
-        <Card className="p-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 items-center max-w-sm rounded-3xl shadow-sm">
-          <Text className="text-4xl mb-3">🔒</Text>
-          <Text className="text-slate-900 dark:text-white text-lg font-bold mb-1">Admin Access Required</Text>
-          <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-5 leading-relaxed">
-            Financial Accounting, Chart of Accounts, and General Ledger auditing are reserved for Administrators. You can view your profit share and statements in Financial Reports.
-          </Text>
-          <View className="w-full gap-2.5">
-            <Button
-              title="Go to Financial Reports"
-              variant="primary"
-              onPress={() => router.replace("/reports" as any)}
-            />
-            <Button
-              title="Back"
-              variant="secondary"
-              onPress={() => router.back()}
-            />
-          </View>
-        </Card>
-      </ScreenWrapper>
+      <AdminAccessGuard description="Financial Accounting, Chart of Accounts, and General Ledger auditing are reserved for Administrators." />
     );
   }
 

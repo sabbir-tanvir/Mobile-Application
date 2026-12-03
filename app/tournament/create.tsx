@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { ScreenWrapper, Card, Badge, Button, Input } from "@/components/ui";
 import { useTurfs } from "@/hooks/queries/useTurfs";
 import { useCreateTournament } from "@/hooks/queries/useTournaments";
+import { useAuthStore } from "@/stores/auth.store";
 import { formatTaka } from "@/lib/currency";
 import type {
   TournamentFormat,
@@ -29,6 +30,8 @@ const MAX_TEAM_OPTIONS = [4, 8, 16, 32];
 
 export default function CreateTournamentScreen() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
   const { data: turfs = [], isLoading: loadingTurfs } = useTurfs();
   const createMutation = useCreateTournament();
 
@@ -44,6 +47,21 @@ export default function CreateTournamentScreen() {
   const [description, setDescription] = useState("");
   const [rules, setRules] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+
+  if (!isAdmin) {
+    return (
+      <ScreenWrapper className="p-4 items-center justify-center">
+        <Card className="p-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 items-center max-w-sm rounded-3xl shadow-sm">
+          <Text className="text-4xl mb-3">🔒</Text>
+          <Text className="text-slate-900 dark:text-white text-lg font-bold mb-1">Admin Access Required</Text>
+          <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-5 leading-relaxed">
+            Creating and configuring tournaments is restricted to Administrators.
+          </Text>
+          <Button title="Back" variant="primary" onPress={() => router.back()} />
+        </Card>
+      </ScreenWrapper>
+    );
+  }
 
   const handleSave = () => {
     if (!name.trim()) {

@@ -59,8 +59,18 @@ export const tournamentsApi = {
   },
 
   getById: async (id: string | number): Promise<Tournament> => {
-    const res = await apiClient.get<any>(`/tournaments/${id}`);
-    return normalizeTournament(res.data);
+    try {
+      const res = await apiClient.get<any>(`/tournaments/${id}`);
+      return normalizeTournament(res.data);
+    } catch (err: any) {
+      if (err?.status === 404) {
+        // Fallback when backend only exposes GET /tournaments
+        const all = await tournamentsApi.list();
+        const found = all.find((t) => String(t.id) === String(id));
+        if (found) return found;
+      }
+      throw err;
+    }
   },
 
   create: async (payload: CreateTournamentPayload): Promise<Tournament> => {

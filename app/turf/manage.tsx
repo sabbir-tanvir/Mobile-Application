@@ -36,6 +36,7 @@ export default function ManageTurfScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEdit = Boolean(id);
   const user = useAuthStore(selectUser);
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
 
   const { data: existingTurf, isLoading: loadingTurf } = useTurf(id || "");
   const createTurfMutation = useCreateTurf();
@@ -153,6 +154,21 @@ export default function ManageTurfScreen() {
   };
 
   const isSaving = createTurfMutation.isPending || updateTurfMutation.isPending;
+
+  if (!isAdmin) {
+    return (
+      <ScreenWrapper className="p-4 items-center justify-center">
+        <Card className="p-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 items-center max-w-sm rounded-3xl shadow-sm">
+          <Text className="text-4xl mb-3">🔒</Text>
+          <Text className="text-slate-900 dark:text-white text-lg font-bold mb-1">Admin Access Required</Text>
+          <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-5 leading-relaxed">
+            Adding, editing, or deleting turf grounds and rates is restricted to Administrators.
+          </Text>
+          <Button title="Back" variant="primary" onPress={() => router.back()} />
+        </Card>
+      </ScreenWrapper>
+    );
+  }
 
   return (
     <ScreenWrapper scrollable className="pb-10">

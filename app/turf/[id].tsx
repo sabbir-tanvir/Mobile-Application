@@ -11,7 +11,7 @@ export default function TurfDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const user = useAuthStore(selectUser);
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
 
   const { data: turf, isLoading, error } = useTurf(id!);
 

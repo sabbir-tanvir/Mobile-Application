@@ -24,7 +24,7 @@ import type { ReportQueryParams } from "@/api/types/report.types";
 export default function ReportsScreen() {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const isAdmin = user?.role === "admin";
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
   const isPartner = user?.role === "partner";
   const isAuthorized = isAdmin || isPartner;
 

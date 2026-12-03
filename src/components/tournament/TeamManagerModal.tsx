@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Card, Badge, Button, Input } from "@/components/ui";
 import { useUpdateTournament } from "@/hooks/queries/useTournaments";
+import { useAuthStore } from "@/stores/auth.store";
 import { formatTaka } from "@/lib/currency";
 import { showConfirm } from "@/lib/alerts";
 import type { Tournament, TournamentTeam } from "@/api/types/tournament.types";
@@ -20,6 +21,8 @@ interface TeamManagerProps {
 }
 
 export function TeamManager({ tournament }: TeamManagerProps) {
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
   const updateMutation = useUpdateTournament();
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -134,16 +137,18 @@ export function TeamManager({ tournament }: TeamManagerProps) {
           </Text>
         </View>
 
-        <Button
-          title={isFull ? "Roster Full" : "+ Register Team"}
-          variant={isFull ? "secondary" : "primary"}
-          size="sm"
-          disabled={isFull}
-          onPress={() => {
-            resetForm();
-            setShowAddModal(true);
-          }}
-        />
+        {isAdmin && (
+          <Button
+            title={isFull ? "Roster Full" : "+ Register Team"}
+            variant={isFull ? "secondary" : "primary"}
+            size="sm"
+            disabled={isFull}
+            onPress={() => {
+              resetForm();
+              setShowAddModal(true);
+            }}
+          />
+        )}
       </View>
 
       {/* Teams List */}
@@ -193,32 +198,34 @@ export function TeamManager({ tournament }: TeamManagerProps) {
                 </View>
               </View>
 
-              {/* Action Buttons */}
-              <View className="flex-row items-center gap-2">
-                <Pressable
-                  onPress={() => handleTogglePaid(idx)}
-                  className={`px-3 py-1.5 rounded-xl border ${
-                    team.paid
-                      ? "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700"
-                      : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-600/60 shadow-sm shadow-emerald-500/10"
-                  }`}
-                >
-                  <Text
-                    className={`text-[11px] font-bold ${
-                      team.paid ? "text-slate-500 dark:text-zinc-400" : "text-emerald-700 dark:text-emerald-400"
+              {/* Action Buttons (Admin only) */}
+              {isAdmin && (
+                <View className="flex-row items-center gap-2">
+                  <Pressable
+                    onPress={() => handleTogglePaid(idx)}
+                    className={`px-3 py-1.5 rounded-xl border ${
+                      team.paid
+                        ? "bg-slate-100 dark:bg-zinc-800 border-slate-200 dark:border-zinc-700"
+                        : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-600/60 shadow-sm shadow-emerald-500/10"
                     }`}
                   >
-                    {team.paid ? "Mark Unpaid" : "Mark Paid"}
-                  </Text>
-                </Pressable>
+                    <Text
+                      className={`text-[11px] font-bold ${
+                        team.paid ? "text-slate-500 dark:text-zinc-400" : "text-emerald-700 dark:text-emerald-400"
+                      }`}
+                    >
+                      {team.paid ? "Mark Unpaid" : "Mark Paid"}
+                    </Text>
+                  </Pressable>
 
-                <Pressable
-                  onPress={() => handleRemoveTeam(idx)}
-                  className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-red-950/40 border border-rose-200 dark:border-red-900/50 items-center justify-center active:bg-rose-100"
-                >
-                  <Text className="text-rose-600 dark:text-red-400 text-xs font-bold">✕</Text>
-                </Pressable>
-              </View>
+                  <Pressable
+                    onPress={() => handleRemoveTeam(idx)}
+                    className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-red-950/40 border border-rose-200 dark:border-red-900/50 items-center justify-center active:bg-rose-100"
+                  >
+                    <Text className="text-rose-600 dark:text-red-400 text-xs font-bold">✕</Text>
+                  </Pressable>
+                </View>
+              )}
             </Card>
           ))}
         </View>

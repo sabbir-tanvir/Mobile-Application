@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { ScreenWrapper, Card, Badge, Button, Input, Skeleton } from "@/components/ui";
 import { usePayments, useCreatePayment } from "@/hooks/queries/usePayments";
 import { useBookings } from "@/hooks/queries/useBookings";
+import { useAuthStore } from "@/stores/auth.store";
 import { DigitalReceiptModal } from "@/components/payment/DigitalReceiptModal";
 import { formatTaka } from "@/lib/currency";
 import { formatDate } from "@/lib/date";
@@ -25,6 +26,10 @@ const methodBadges: Record<string, { label: string; icon: string }> = {
 
 export default function PaymentsScreen() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === "admin" || user?.role === "owner";
+  const isStaff = user?.role === "staff";
+  const canRecordPayment = isAdmin || isStaff;
 
   // Filter & Search State
   const [searchQuery, setSearchQuery] = useState("");
@@ -44,9 +49,24 @@ export default function PaymentsScreen() {
   const [recordPhone, setRecordPhone] = useState("");
   const [recordError, setRecordError] = useState("");
 
-  const { data: payments = [], isLoading: loadingPayments, refetch, isRefetching } = usePayments();
+  const { data: payments = [], isLoading: loadingPayments, refetch, isRefetching } = usePayments(undefined, isAdmin);
   const { data: bookings = [] } = useBookings();
   const createPaymentMutation = useCreatePayment();
+
+  if (!canRecordPayment) {
+    return (
+      <ScreenWrapper className="p-4 items-center justify-center">
+        <Card className="p-8 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 items-center max-w-sm rounded-3xl shadow-sm">
+          <Text className="text-4xl mb-3">🔒</Text>
+          <Text className="text-slate-900 dark:text-white text-lg font-bold mb-1">Access Restricted</Text>
+          <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-5 leading-relaxed">
+            Payment collection and transaction logs are restricted to Administrators and Front-Desk Staff.
+          </Text>
+          <Button title="Back to Dashboard" variant="primary" onPress={() => router.back()} />
+        </Card>
+      </ScreenWrapper>
+    );
+  }
 
   // Summary Metrics
   const completedPayments = payments.filter((p) => p.status === "completed");
@@ -136,190 +156,214 @@ export default function PaymentsScreen() {
         </Pressable>
       </View>
 
-      {/* Financial KPI Summary Cards */}
-      <View className="flex-row gap-3 mb-4">
-        <Card
-          variant="elevated"
-          className="flex-1 bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm shadow-slate-200/50 dark:shadow-none rounded-2xl"
-        >
-          <Text className="text-slate-500 dark:text-zinc-400 text-[10px] font-bold uppercase tracking-wider">
-            Total Collected
-          </Text>
-          <Text className="text-emerald-600 dark:text-emerald-400 font-black text-lg mt-1" numberOfLines={1}>
-            {formatTaka(totalCollected)}
-          </Text>
-          <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">
-            {completedPayments.length} paid txns
-          </Text>
-        </Card>
-
-        <Card
-          variant="elevated"
-          className="flex-1 bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm shadow-slate-200/50 dark:shadow-none rounded-2xl"
-        >
-          <Text className="text-slate-500 dark:text-zinc-400 text-[10px] font-bold uppercase tracking-wider">
-            Pending Dues
-          </Text>
-          <Text className="text-amber-500 dark:text-amber-400 font-black text-lg mt-1" numberOfLines={1}>
-            {formatTaka(totalPending)}
-          </Text>
-          <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">
-            {pendingPayments.length} pending
-          </Text>
-        </Card>
-      </View>
-
-      {/* Search Input */}
-      <View className="flex-row items-center bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl px-3.5 py-2.5 mb-3 shadow-sm shadow-slate-200/40 dark:shadow-none">
-        <Text className="text-slate-400 dark:text-zinc-500 mr-2 text-sm">🔍</Text>
-        <TextInput
-          placeholder="Search customer, phone, or transaction ID..."
-          placeholderTextColor="#94a3b8"
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          className="flex-1 text-slate-900 dark:text-white text-xs"
-        />
-        {searchQuery.length > 0 && (
-          <Pressable onPress={() => setSearchQuery("")}>
-            <Text className="text-slate-400 dark:text-zinc-500 text-xs font-bold px-1">✕</Text>
-          </Pressable>
-        )}
-      </View>
-
-      {/* Channel Filters */}
-      <View className="flex-row flex-wrap gap-2 mb-3">
-        {PAYMENT_CHANNELS.map((ch) => {
-          const isSelected = selectedChannel === ch;
-          const badge = methodBadges[ch];
-          return (
-            <Pressable
-              key={ch}
-              onPress={() => setSelectedChannel(ch)}
-              className={`px-3 py-1.5 rounded-full border flex-row items-center ${
-                isSelected
-                  ? "bg-emerald-600 border-emerald-500 shadow-sm shadow-emerald-600/30"
-                  : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-sm shadow-slate-200/40 dark:shadow-none"
-              }`}
-            >
-              {badge?.icon && <Text className="mr-1 text-xs">{badge.icon}</Text>}
-              <Text
-                className={`text-xs font-semibold uppercase ${
-                  isSelected ? "text-white" : "text-slate-600 dark:text-zinc-400"
-                }`}
-              >
-                {ch}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Status Tabs */}
-      <View className="flex-row gap-2 mb-3.5">
-        {STATUS_FILTERS.map((st) => {
-          const isSelected = selectedStatus === st;
-          return (
-            <Pressable
-              key={st}
-              onPress={() => setSelectedStatus(st)}
-              className={`px-3 py-1 rounded-lg border ${
-                isSelected
-                  ? "bg-slate-200 dark:bg-zinc-800 border-slate-300 dark:border-zinc-700"
-                  : "bg-slate-100 dark:bg-zinc-950 border-slate-200 dark:border-zinc-900"
-              }`}
-            >
-              <Text
-                className={`text-xs capitalize font-medium ${
-                  isSelected ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-slate-500 dark:text-zinc-500"
-                }`}
-              >
-                {st}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {/* Payments List */}
-      {loadingPayments ? (
-        <View className="gap-3">
-          <Skeleton height={80} borderRadius={16} />
-          <Skeleton height={80} borderRadius={16} />
-          <Skeleton height={80} borderRadius={16} />
-        </View>
-      ) : (
-        <FlatList
-          data={filteredPayments}
-          keyExtractor={(item) => String(item.id)}
-          showsVerticalScrollIndicator={false}
-          refreshing={isRefetching}
-          onRefresh={refetch}
-          renderItem={({ item }) => {
-            const badge = methodBadges[item.method] || { label: item.method, icon: "📱" };
-
-            return (
-              <Pressable
-                onPress={() => setSelectedPayment(item)}
-                className="mb-3 active:scale-[0.99] transition-transform"
-              >
-                <Card
-                  variant="elevated"
-                  className="bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 rounded-2xl shadow-sm shadow-slate-200/50 dark:shadow-none"
-                >
-                  <View className="flex-row items-center justify-between mb-1.5">
-                    <View className="flex-1 mr-2">
-                      <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>
-                        {item.customerName || "Customer Payment"}
-                      </Text>
-                      {item.customerPhone ? (
-                        <Text className="text-slate-500 dark:text-zinc-400 text-xs mt-0.5">
-                          {item.customerPhone}
-                        </Text>
-                      ) : null}
-                    </View>
-
-                    {/* Amount */}
-                    <Text className="text-emerald-600 dark:text-emerald-400 font-black text-base">
-                      {formatTaka(item.amount)}
-                    </Text>
-                  </View>
-
-                  <View className="flex-row items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800/80">
-                    <View className="flex-row items-center gap-1.5">
-                      <Text className="text-xs">{badge.icon}</Text>
-                      <Text className="text-slate-700 dark:text-zinc-300 text-xs font-semibold capitalize">
-                        {badge.label}
-                      </Text>
-                      {item.transactionId && (
-                        <Text className="text-slate-400 dark:text-zinc-500 text-[10px] font-mono">
-                          • {item.transactionId}
-                        </Text>
-                      )}
-                    </View>
-
-                    <Text className="text-slate-400 dark:text-zinc-500 text-[10px]">
-                      {formatDate(item.createdAt)}
-                    </Text>
-                  </View>
-                </Card>
-              </Pressable>
-            );
-          }}
-          ListEmptyComponent={
+      {/* Financial KPI Summary Cards (Admin audit view) */}
+      {isAdmin ? (
+        <>
+          <View className="flex-row gap-3 mb-4">
             <Card
-              variant="surface"
-              className="items-center justify-center py-12 bg-white dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800"
+              variant="elevated"
+              className="flex-1 bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm shadow-slate-200/50 dark:shadow-none rounded-2xl"
             >
-              <Text className="text-4xl mb-3">💳</Text>
-              <Text className="text-slate-900 dark:text-white font-bold text-base">
-                No payments found
+              <Text className="text-slate-500 dark:text-zinc-400 text-[10px] font-bold uppercase tracking-wider">
+                Total Collected
               </Text>
-              <Text className="text-slate-500 dark:text-zinc-500 text-xs mt-1 text-center px-4">
-                No transactions matching your search criteria.
+              <Text className="text-emerald-600 dark:text-emerald-400 font-black text-lg mt-1" numberOfLines={1}>
+                {formatTaka(totalCollected)}
+              </Text>
+              <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">
+                {completedPayments.length} paid txns
               </Text>
             </Card>
-          }
-        />
+
+            <Card
+              variant="elevated"
+              className="flex-1 bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 shadow-sm shadow-slate-200/50 dark:shadow-none rounded-2xl"
+            >
+              <Text className="text-slate-500 dark:text-zinc-400 text-[10px] font-bold uppercase tracking-wider">
+                Pending Dues
+              </Text>
+              <Text className="text-amber-500 dark:text-amber-400 font-black text-lg mt-1" numberOfLines={1}>
+                {formatTaka(totalPending)}
+              </Text>
+              <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">
+                {pendingPayments.length} pending
+              </Text>
+            </Card>
+          </View>
+        </>
+      ) : (
+        <Card className="mb-4 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-4 rounded-2xl shadow-sm">
+          <Text className="text-slate-900 dark:text-white font-bold text-sm mb-1">
+            Front-Desk Payment Collection
+          </Text>
+          <Text className="text-slate-500 dark:text-zinc-400 text-xs mb-3 leading-relaxed">
+            Tap "+ Record" above to log a cash or mobile payment. Full historical payment logs are visible to Administrators only.
+          </Text>
+          <Button
+            title="+ Record Payment"
+            variant="primary"
+            size="sm"
+            onPress={handleOpenRecordModal}
+          />
+        </Card>
+      )}
+
+      {/* Search, Filters & Payments List (Admin only) */}
+      {isAdmin && (
+        <>
+          {/* Search Input */}
+          <View className="flex-row items-center bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl px-3.5 py-2.5 mb-3 shadow-sm shadow-slate-200/40 dark:shadow-none">
+            <Text className="text-slate-400 dark:text-zinc-500 mr-2 text-sm">🔍</Text>
+            <TextInput
+              placeholder="Search customer, phone, or transaction ID..."
+              placeholderTextColor="#94a3b8"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              className="flex-1 text-slate-900 dark:text-white text-xs"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable onPress={() => setSearchQuery("")}>
+                <Text className="text-slate-400 dark:text-zinc-500 text-xs font-bold px-1">✕</Text>
+              </Pressable>
+            )}
+          </View>
+
+          {/* Channel Filters */}
+          <View className="flex-row flex-wrap gap-2 mb-3">
+            {PAYMENT_CHANNELS.map((ch) => {
+              const isSelected = selectedChannel === ch;
+              const badge = methodBadges[ch];
+              return (
+                <Pressable
+                  key={ch}
+                  onPress={() => setSelectedChannel(ch)}
+                  className={`px-3 py-1.5 rounded-full border flex-row items-center ${
+                    isSelected
+                      ? "bg-emerald-600 border-emerald-500 shadow-sm shadow-emerald-600/30"
+                      : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 shadow-sm shadow-slate-200/40 dark:shadow-none"
+                  }`}
+                >
+                  {badge?.icon && <Text className="mr-1 text-xs">{badge.icon}</Text>}
+                  <Text
+                    className={`text-xs font-semibold uppercase ${
+                      isSelected ? "text-white" : "text-slate-600 dark:text-zinc-400"
+                    }`}
+                  >
+                    {ch}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Status Tabs */}
+          <View className="flex-row gap-2 mb-3.5">
+            {STATUS_FILTERS.map((st) => {
+              const isSelected = selectedStatus === st;
+              return (
+                <Pressable
+                  key={st}
+                  onPress={() => setSelectedStatus(st)}
+                  className={`px-3 py-1 rounded-lg border ${
+                    isSelected
+                      ? "bg-slate-200 dark:bg-zinc-800 border-slate-300 dark:border-zinc-700"
+                      : "bg-slate-100 dark:bg-zinc-950 border-slate-200 dark:border-zinc-900"
+                  }`}
+                >
+                  <Text
+                    className={`text-xs capitalize font-medium ${
+                      isSelected ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-slate-500 dark:text-zinc-500"
+                    }`}
+                  >
+                    {st}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Payments List */}
+          {loadingPayments ? (
+            <View className="gap-3">
+              <Skeleton height={80} borderRadius={16} />
+              <Skeleton height={80} borderRadius={16} />
+              <Skeleton height={80} borderRadius={16} />
+            </View>
+          ) : (
+            <FlatList
+              data={filteredPayments}
+              keyExtractor={(item) => String(item.id)}
+              showsVerticalScrollIndicator={false}
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              renderItem={({ item }) => {
+                const badge = methodBadges[item.method] || { label: item.method, icon: "📱" };
+
+                return (
+                  <Pressable
+                    onPress={() => setSelectedPayment(item)}
+                    className="mb-3 active:scale-[0.99] transition-transform"
+                  >
+                    <Card
+                      variant="elevated"
+                      className="bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-zinc-800 p-3.5 rounded-2xl shadow-sm shadow-slate-200/50 dark:shadow-none"
+                    >
+                      <View className="flex-row items-center justify-between mb-1.5">
+                        <View className="flex-1 mr-2">
+                          <Text className="text-slate-900 dark:text-white font-bold text-sm" numberOfLines={1}>
+                            {item.customerName || "Customer Payment"}
+                          </Text>
+                          {item.customerPhone ? (
+                            <Text className="text-slate-500 dark:text-zinc-400 text-xs mt-0.5">
+                              {item.customerPhone}
+                            </Text>
+                          ) : null}
+                        </View>
+
+                        {/* Amount */}
+                        <Text className="text-emerald-600 dark:text-emerald-400 font-black text-base">
+                          {formatTaka(item.amount)}
+                        </Text>
+                      </View>
+
+                      <View className="flex-row items-center justify-between pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                        <View className="flex-row items-center gap-1.5">
+                          <Text className="text-xs">{badge.icon}</Text>
+                          <Text className="text-slate-700 dark:text-zinc-300 text-xs font-semibold capitalize">
+                            {badge.label}
+                          </Text>
+                          {item.transactionId && (
+                            <Text className="text-slate-400 dark:text-zinc-500 text-[10px] font-mono">
+                              • {item.transactionId}
+                            </Text>
+                          )}
+                        </View>
+
+                        <Text className="text-slate-400 dark:text-zinc-500 text-[10px]">
+                          {formatDate(item.createdAt)}
+                        </Text>
+                      </View>
+                    </Card>
+                  </Pressable>
+                );
+              }}
+              ListEmptyComponent={
+                <Card
+                  variant="surface"
+                  className="items-center justify-center py-12 bg-white dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800"
+                >
+                  <Text className="text-4xl mb-3">💳</Text>
+                  <Text className="text-slate-900 dark:text-white font-bold text-base">
+                    No payments found
+                  </Text>
+                  <Text className="text-slate-500 dark:text-zinc-500 text-xs mt-1 text-center px-4">
+                    No transactions matching your search criteria.
+                  </Text>
+                </Card>
+              }
+            />
+          )}
+        </>
       )}
 
       {/* Digital Receipt Modal */}

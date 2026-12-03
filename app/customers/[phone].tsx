@@ -154,7 +154,7 @@ export default function CustomerDetailScreen() {
           <Text className="text-emerald-600 dark:text-emerald-400 font-black text-base mt-1" numberOfLines={1}>
             {formatTaka(customer.totalSpent)}
           </Text>
-          <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">Collected</Text>
+          <Text className="text-slate-400 dark:text-zinc-500 text-[10px] mt-0.5">Total Billed</Text>
         </Card>
 
         <Card className="flex-1 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-3 rounded-2xl shadow-sm shadow-slate-200/50 dark:shadow-none">
