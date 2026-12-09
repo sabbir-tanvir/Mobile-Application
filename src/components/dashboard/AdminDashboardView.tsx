@@ -136,7 +136,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
           <Card variant="surface" className="p-2.5">
             <Text className="text-slate-500 dark:text-zinc-500 text-[10px] uppercase font-bold" numberOfLines={1}>Bookings</Text>
             <Text className="text-slate-900 dark:text-white text-sm font-black mt-0.5" numberOfLines={1}>
-              {report?.bookingCount ?? bookings.length} Total
+              {bookings.length} Total
             </Text>
           </Card>
         </Pressable>

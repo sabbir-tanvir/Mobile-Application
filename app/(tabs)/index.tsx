@@ -41,7 +41,7 @@ export default function HomeScreen() {
     isLoading: bookingsLoading,
     refetch: refetchBookings,
     isRefetching: bookingsRefetching,
-  } = useBookings({ limit: 10 });
+  } = useBookings();
 
   const {
     data: tournaments = [],

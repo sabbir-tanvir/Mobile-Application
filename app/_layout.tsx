@@ -50,7 +50,7 @@ function RootNavigationLayout() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-zinc-950">
+      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-zinc-950">
         <ActivityIndicator size="large" color="#22c55e" />
       </View>
     );

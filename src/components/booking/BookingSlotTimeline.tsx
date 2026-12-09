@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { Card, Badge } from "@/components/ui";
 import { formatTaka } from "@/lib/currency";
+import { formatHourSlot } from "@/lib/date";
 import type { Booking } from "@/api/types/booking.types";
 import type { Turf } from "@/api/types/turf.types";
 
@@ -45,13 +46,7 @@ export const BookingSlotTimeline: React.FC<BookingSlotTimelineProps> = ({
     }
   }
 
-  const formatHourLabel = (h: number) => {
-    const isPM = h >= 12 && h < 24;
-    const period = isPM ? "PM" : "AM";
-    const displayHour = Math.floor(h) % 12 || 12;
-    const minutes = h % 1 === 0.5 ? "30" : "00";
-    return `${displayHour}:${minutes} ${period}`;
-  };
+  const formatHourLabel = formatHourSlot;
 
   return (
     <View className="gap-3">

@@ -36,6 +36,20 @@ export function formatTime(timeStr: string | null | undefined): string {
 }
 
 /**
+ * Formats a numeric hour (supports 0.5 half-hour increments like 19.5 -> "7:30 PM" and 24 -> "12:00 AM").
+ */
+export function formatHourSlot(hourNum: number | null | undefined): string {
+  if (hourNum === null || hourNum === undefined || isNaN(Number(hourNum))) return "";
+  const num = Number(hourNum);
+  const h = Math.floor(num) % 24;
+  const m = Math.round((num - Math.floor(num)) * 60);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  const mins = String(m).padStart(2, "0");
+  return `${h12}:${mins} ${ampm}`;
+}
+
+/**
  * Returns today's date formatted as YYYY-MM-DD.
  */
 export function getTodayString(): string {

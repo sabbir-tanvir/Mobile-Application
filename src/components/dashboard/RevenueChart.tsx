@@ -13,13 +13,17 @@ export const RevenueChart = ({ bookings = [] }: { bookings?: Booking[] }) => {
     const dateStr = d.toISOString().split("T")[0];
     
     const dayBookings = bookings.filter((b) => {
-      const pRaw = b.createdAt || b.date || "";
-      const pDateStr = pRaw ? new Date(pRaw).toISOString().slice(0, 10) : "";
+      if (b.status === "cancelled") return false;
+      const pRaw = b.date || b.createdAt || "";
+      const pDateStr = pRaw.length >= 10 ? pRaw.slice(0, 10) : "";
       return pDateStr === dateStr && (b.paymentStatus === "paid" || b.paymentStatus === "partial");
     });
     
-    // In poisha, converting to Taka
-    const total = dayBookings.reduce((s, p) => s + Math.round((Number(p.paidAmount || p.totalPrice || 0)) / 100), 0);
+    // Booking amounts are stored in Taka (BDT)
+    const total = dayBookings.reduce(
+      (s, p) => s + Math.round(Number(p.paidAmount ?? (p.paymentStatus === "paid" ? p.totalPrice : 0) ?? 0)),
+      0
+    );
     
     last7Days.push({
       value: total,

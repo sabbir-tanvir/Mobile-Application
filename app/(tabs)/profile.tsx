@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { ScreenWrapper, Card, Badge, Button, UserAvatar } from "@/components/ui";
 import { useAuthStore } from "@/stores/auth.store";
 import { useThemeStore } from "@/stores/theme.store";
+import { showAlert } from "@/lib/alerts";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function ProfileScreen() {
       await logout();
       router.replace("/(auth)/login");
     } catch {
-      Alert.alert("Logout Error", "Failed to sign out. Please try again.");
+      showAlert("Logout Error", "Failed to sign out. Please try again.");
     } finally {
       setLoggingOut(false);
     }

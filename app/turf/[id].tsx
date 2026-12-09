@@ -67,7 +67,7 @@ export default function TurfDetailScreen() {
         {turf.imageUrl ? (
           <Image
             source={{ uri: turf.imageUrl }}
-            className="w-full h-full object-cover"
+            style={{ width: "100%", height: "100%" }}
             resizeMode="cover"
           />
         ) : (

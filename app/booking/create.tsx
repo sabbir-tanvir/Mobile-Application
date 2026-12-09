@@ -6,7 +6,7 @@ import { useTurf, useTurfs } from "@/hooks/queries/useTurfs";
 import { useCreateBooking, useBookings } from "@/hooks/queries/useBookings";
 import { useAuthStore, selectUser } from "@/stores/auth.store";
 import { formatTaka } from "@/lib/currency";
-import { getTodayString } from "@/lib/date";
+import { getTodayString, formatHourSlot } from "@/lib/date";
 import { showAlert } from "@/lib/alerts";
 import type { PaymentMethod } from "@/api/types/booking.types";
 
@@ -60,14 +60,7 @@ export default function CreateBookingScreen() {
   const [errorMessage, setErrorMessage] = useState("");
 
   const endHour = startHour + durationHours;
-
-  const formatTime = (h: number) => {
-    const isPM = h >= 12 && h < 24;
-    const period = isPM ? "PM" : "AM";
-    const hour12 = Math.floor(h) % 12 || 12;
-    const minutes = h % 1 === 0.5 ? "30" : "00";
-    return `${hour12}:${minutes} ${period}`;
-  };
+  const formatTime = formatHourSlot;
 
   // Accurate Rate calculation considering peak & night hours (per 1.5hr slot)
   const calculateRate = () => {

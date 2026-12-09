@@ -63,7 +63,7 @@ export default function PosScreen() {
       const existing = prev.find((item) => item.productId === product.id);
       if (existing) {
         if (existing.quantity >= product.stock) {
-          Alert.alert("Stock Limit", `Only ${product.stock} ${product.unit} available in stock!`);
+          showAlert("Stock Limit", `Only ${product.stock} ${product.unit} available in stock!`);
           return prev;
         }
         return prev.map((item) =>
@@ -97,7 +97,7 @@ export default function PosScreen() {
             const product = products.find((p) => p.id === productId);
             const newQty = item.quantity + delta;
             if (product && newQty > product.stock) {
-              Alert.alert("Stock Limit", `Only ${product.stock} available!`);
+              showAlert("Stock Limit", `Only ${product.stock} available!`);
               return item;
             }
             return {

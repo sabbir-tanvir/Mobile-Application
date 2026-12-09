@@ -1,17 +1,10 @@
 import React from 'react';
 import { View, Text, ScrollView } from 'react-native';
 import { Card } from '@/components/ui';
+import { formatHourSlot } from '@/lib/date';
 import type { Booking } from '@/api/types/booking.types';
 
 const hours = Array.from({ length: 12 }, (_, i) => 6 + (i * 1.5));
-
-const formatTime = (timeNum: number) => {
-  const h = Math.floor(timeNum) % 24;
-  const m = Math.round((timeNum - Math.floor(timeNum)) * 60);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const h12 = h % 12 || 12;
-  return `${h12}:${m === 0 ? '00' : m} ${ampm}`;
-};
 
 export const BookingHeatmap = ({ bookings = [] }: { bookings?: Booking[] }) => {
   // Show past 7 days up to today
@@ -70,11 +63,11 @@ export const BookingHeatmap = ({ bookings = [] }: { bookings?: Booking[] }) => {
             {hours.map((h) => (
               <View key={h} className="w-12 items-center justify-center">
                 <Text className="text-[8px] text-slate-400 dark:text-zinc-500 text-center leading-tight">
-                  {formatTime(h).replace(' ', '')}
+                  {formatHourSlot(h).replace(' ', '')}
                 </Text>
                 <Text className="text-[6px] text-slate-400 dark:text-zinc-500">-</Text>
                 <Text className="text-[8px] text-slate-400 dark:text-zinc-500 text-center leading-tight">
-                  {formatTime(h + 1.5).replace(' ', '')}
+                  {formatHourSlot(h + 1.5).replace(' ', '')}
                 </Text>
               </View>
             ))}

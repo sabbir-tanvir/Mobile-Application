@@ -187,29 +187,31 @@ export function BracketVisualizer({
             })}
           </View>
 
-          {/* Semifinals */}
-          <View className="w-52 gap-3">
-            <View className="bg-slate-100 dark:bg-zinc-800/60 py-1.5 px-3 rounded-xl border border-slate-200 dark:border-zinc-700/50">
-              <Text className="text-slate-700 dark:text-zinc-300 text-xs font-bold text-center uppercase tracking-wider">
-                Semifinals
-              </Text>
-            </View>
+          {/* Semifinals (rendered as round 2 when 8+ teams) */}
+          {quarterCount >= 4 && (
+            <View className="w-52 gap-3">
+              <View className="bg-slate-100 dark:bg-zinc-800/60 py-1.5 px-3 rounded-xl border border-slate-200 dark:border-zinc-700/50">
+                <Text className="text-slate-700 dark:text-zinc-300 text-xs font-bold text-center uppercase tracking-wider">
+                  Semifinals
+                </Text>
+              </View>
 
-            {Array.from({ length: Math.max(Math.floor(quarterCount / 2), 2) }).map((_, sIdx) => (
-              <Card
-                key={sIdx}
-                className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-2.5 rounded-2xl gap-1.5 my-3 shadow-sm shadow-slate-200/50 dark:shadow-none"
-              >
-                <Text className="text-slate-400 dark:text-zinc-500 text-[10px] font-bold">SEMI {sIdx + 1}</Text>
-                <View className="bg-slate-50/50 dark:bg-zinc-950/40 p-2 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800/60">
-                  <Text className="text-slate-500 dark:text-zinc-500 text-xs font-medium">Winner Match {sIdx * 2 + 1}</Text>
-                </View>
-                <View className="bg-slate-50/50 dark:bg-zinc-950/40 p-2 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800/60">
-                  <Text className="text-slate-500 dark:text-zinc-500 text-xs font-medium">Winner Match {sIdx * 2 + 2}</Text>
-                </View>
-              </Card>
-            ))}
-          </View>
+              {Array.from({ length: Math.max(Math.floor(quarterCount / 2), 2) }).map((_, sIdx) => (
+                <Card
+                  key={sIdx}
+                  className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 p-2.5 rounded-2xl gap-1.5 my-3 shadow-sm shadow-slate-200/50 dark:shadow-none"
+                >
+                  <Text className="text-slate-400 dark:text-zinc-500 text-[10px] font-bold">SEMI {sIdx + 1}</Text>
+                  <View className="bg-slate-50/50 dark:bg-zinc-950/40 p-2 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800/60">
+                    <Text className="text-slate-500 dark:text-zinc-500 text-xs font-medium">Winner Match {sIdx * 2 + 1}</Text>
+                  </View>
+                  <View className="bg-slate-50/50 dark:bg-zinc-950/40 p-2 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800/60">
+                    <Text className="text-slate-500 dark:text-zinc-500 text-xs font-medium">Winner Match {sIdx * 2 + 2}</Text>
+                  </View>
+                </Card>
+              ))}
+            </View>
+          )}
 
           {/* Championship Final */}
           <View className="w-56 gap-3">
@@ -224,11 +226,15 @@ export function BracketVisualizer({
                 CHAMPIONSHIP DECIDER
               </Text>
               <View className="bg-slate-50 dark:bg-zinc-950 p-2.5 rounded-xl border border-amber-200 dark:border-amber-500/20">
-                <Text className="text-slate-900 dark:text-white text-xs font-bold text-center">Semi 1 Winner</Text>
+                <Text className="text-slate-900 dark:text-white text-xs font-bold text-center">
+                  {quarterCount >= 4 ? "Semi 1 Winner" : "Winner Match 1"}
+                </Text>
               </View>
               <Text className="text-amber-600 dark:text-amber-400 text-[10px] font-bold text-center">VS</Text>
               <View className="bg-slate-50 dark:bg-zinc-950 p-2.5 rounded-xl border border-amber-200 dark:border-amber-500/20">
-                <Text className="text-slate-900 dark:text-white text-xs font-bold text-center">Semi 2 Winner</Text>
+                <Text className="text-slate-900 dark:text-white text-xs font-bold text-center">
+                  {quarterCount >= 4 ? "Semi 2 Winner" : "Winner Match 2"}
+                </Text>
               </View>
 
               {/* Champion Badge */}

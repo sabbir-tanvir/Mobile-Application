@@ -25,7 +25,7 @@ export const TurfCard: React.FC<TurfCardProps> = ({ turf, onPress }) => {
           {turf.imageUrl ? (
             <Image
               source={{ uri: turf.imageUrl }}
-              className="w-full h-full object-cover"
+              style={{ width: "100%", height: "100%" }}
               resizeMode="cover"
             />
           ) : (

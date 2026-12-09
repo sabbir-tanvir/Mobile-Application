@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { Card, Badge } from "@/components/ui";
 import { formatTaka } from "@/lib/currency";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatHourSlot } from "@/lib/date";
 import type { Booking } from "@/api/types/booking.types";
 
 export interface BookingCardProps {
@@ -15,14 +15,6 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking, onPress }) =>
     0,
     (booking.totalPrice || 0) - (booking.paidAmount || 0)
   );
-
-  const formatTime = (h: number) => {
-    const isPM = h >= 12 && h < 24;
-    const period = isPM ? "PM" : "AM";
-    const hour12 = Math.floor(h) % 12 || 12;
-    const minutes = h % 1 === 0.5 ? "30" : "00";
-    return `${hour12}:${minutes} ${period}`;
-  };
 
   return (
     <Pressable
@@ -61,7 +53,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({ booking, onPress }) =>
           </Text>
           <Text className="text-slate-300 dark:text-zinc-600 text-xs">•</Text>
           <Text className="text-slate-500 dark:text-zinc-400 text-xs font-medium">
-            ⏰ {formatTime(booking.startHour)} - {formatTime(booking.endHour)}
+            ⏰ {formatHourSlot(booking.startHour)} - {formatHourSlot(booking.endHour)}
           </Text>
         </View>
 

@@ -40,15 +40,36 @@ export default function OrdersScreen() {
   });
 
   const parseItems = (items: OrderLineItem[] | string): OrderLineItem[] => {
-    if (Array.isArray(items)) return items;
-    if (typeof items === "string") {
+    let rawList: any[] = [];
+    if (Array.isArray(items)) {
+      rawList = items;
+    } else if (typeof items === "string") {
       try {
-        return JSON.parse(items);
+        const parsed = JSON.parse(items);
+        if (Array.isArray(parsed)) rawList = parsed;
       } catch {
-        return [];
+        rawList = [];
       }
     }
-    return [];
+
+    return rawList.map((raw) => {
+      const quantity = Number(raw?.quantity ?? raw?.qty ?? 1) || 1;
+      const unitPrice = Number(raw?.unitPrice ?? raw?.unit_price ?? raw?.price ?? 0) || 0;
+      const subtotal =
+        raw?.subtotal !== undefined && raw?.subtotal !== null
+          ? Number(raw.subtotal) || quantity * unitPrice
+          : Number(raw?.total ?? quantity * unitPrice) || quantity * unitPrice;
+      const productName =
+        raw?.productName || raw?.product_name || raw?.name || raw?.title || "Item";
+
+      return {
+        productId: raw?.productId || raw?.product_id,
+        productName,
+        quantity,
+        unitPrice,
+        subtotal,
+      };
+    });
   };
 
   const handleMarkDelivered = (orderId: string) => {
@@ -62,7 +83,7 @@ export default function OrdersScreen() {
       customerName: item.customerName || "Walk-in Customer",
       customerPhone: item.customerPhone || "",
       customerAddress: item.customerAddress || "",
-      servedBy: user?.name || "Counter Staff",
+      servedBy: user?.fullName || user?.name || "Counter Staff",
       paymentMethod: item.paymentMethod || "cash",
       paymentStatus: "PAID",
       orderStatus: item.status || "CONFIRMED",

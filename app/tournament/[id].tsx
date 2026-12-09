@@ -69,8 +69,8 @@ export default function TournamentDetailScreen() {
   if (error || !tournament) {
     return (
       <ScreenWrapper className="p-4 items-center justify-center">
-        <Text className="text-red-400 font-bold text-base mb-2">Tournament Not Found</Text>
-        <Text className="text-zinc-400 text-xs text-center mb-4">
+        <Text className="text-rose-600 dark:text-red-400 font-bold text-base mb-2">Tournament Not Found</Text>
+        <Text className="text-slate-500 dark:text-zinc-400 text-xs text-center mb-4">
           The tournament may have been deleted or the link is expired.
         </Text>
         <Button title="Back to Tournaments" variant="primary" onPress={() => router.back()} />

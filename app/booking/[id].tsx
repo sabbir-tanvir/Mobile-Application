@@ -18,7 +18,8 @@ import {
 } from "@/hooks/queries/useBookings";
 import { useAuthStore, selectUser } from "@/stores/auth.store";
 import { formatTaka } from "@/lib/currency";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatHourSlot } from "@/lib/date";
+import { showAlert, showConfirm } from "@/lib/alerts";
 import type { PaymentMethod } from "@/api/types/booking.types";
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string; icon: string }[] = [
@@ -84,27 +85,23 @@ export default function BookingDetailScreen() {
       setTxnId("");
       setNote("");
       refetch();
-      Alert.alert("Payment Recorded! ✅", `Successfully recorded ${formatTaka(amountNum)}.`);
+      showAlert("Payment Recorded! ✅", `Successfully recorded ${formatTaka(amountNum)}.`);
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to record payment");
     }
   };
 
   const handleCancelBooking = () => {
-    Alert.alert(
+    showConfirm(
       "Cancel Booking",
       "Are you sure you want to cancel this reservation?",
-      [
-        { text: "No", style: "cancel" },
-        {
-          text: "Yes, Cancel",
-          style: "destructive",
-          onPress: async () => {
-            await cancelBookingMutation.mutateAsync(booking!.id);
-            refetch();
-          },
-        },
-      ]
+      async () => {
+        await cancelBookingMutation.mutateAsync(booking!.id);
+        refetch();
+      },
+      undefined,
+      "Yes, Cancel",
+      "No"
     );
   };
 
@@ -174,7 +171,7 @@ export default function BookingDetailScreen() {
           <Text className="text-slate-500 dark:text-zinc-400 text-xs">
             ⏰ Time Slot:{" "}
             <Text className="text-slate-800 dark:text-zinc-200 font-semibold">
-              {booking.startHour}:00 - {booking.endHour}:00
+              {formatHourSlot(booking.startHour)} - {formatHourSlot(booking.endHour)}
             </Text>
           </Text>
           <Text className="text-slate-500 dark:text-zinc-400 text-xs">
